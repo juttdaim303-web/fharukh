@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fharukh | Digital Creator & Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dark: #8a6820;
+    --bg: #05050a;
+    --surface: #0d0d1a;
+    --text: #e8dcc8;
+    --accent: #c9a84c;
+    --theme-primary: #c9a84c;
+    --theme-secondary: #8a2be2;
+    --theme-glow: rgba(201,168,76,0.3);
+    --cursor-size: 20px;
+  }
+  .theme-gold { --theme-primary:#c9a84c;--theme-secondary:#8a6820;--theme-glow:rgba(201,168,76,0.35); }
+  .theme-violet { --theme-primary:#9b59b6;--theme-secondary:#6c3483;--theme-glow:rgba(155,89,182,0.35); }
+  .theme-cyan { --theme-primary:#00d4ff;--theme-secondary:#0099bb;--theme-glow:rgba(0,212,255,0.35); }
+  .theme-crimson { --theme-primary:#e74c3c;--theme-secondary:#922b21;--theme-glow:rgba(231,76,60,0.35); }
+  .theme-emerald { --theme-primary:#2ecc71;--theme-secondary:#1a7a43;--theme-glow:rgba(46,204,113,0.35); }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',serif;overflow-x:hidden;cursor:none;}
+
+  /* CUSTOM CURSOR */
+  #cursor{position:fixed;width:var(--cursor-size);height:var(--cursor-size);border:2px solid var(--theme-primary);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.15s ease,border-color 0.3s;mix-blend-mode:difference;}
+  #cursor-dot{position:fixed;width:6px;height:6px;background:var(--theme-primary);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:background 0.3s;}
+  #cursor-trail{position:fixed;width:50px;height:50px;border:1px solid var(--theme-glow);border-radius:50%;pointer-events:none;z-index:9998;transition:transform 0.5s ease,opacity 0.3s;}
+
+  /* THREE.JS CANVAS */
+  #bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+  /* NAV */
+  nav{position:fixed;top:0;width:100%;z-index:100;padding:1.5rem 4rem;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(5,5,10,0.95),transparent);backdrop-filter:blur(10px);}
+  .logo{font-family:'Cinzel Decorative',cursive;font-size:1.4rem;color:var(--theme-primary);letter-spacing:0.2em;text-shadow:0 0 20px var(--theme-glow);}
+  .nav-links{display:flex;gap:2.5rem;list-style:none;}
+  .nav-links a{color:var(--text);text-decoration:none;font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;transition:color 0.3s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--theme-primary);transition:width 0.3s;}
+  .nav-links a:hover{color:var(--theme-primary);}
+  .nav-links a:hover::after{width:100%;}
+
+  /* THEME SWITCHER */
+  .theme-switcher{display:flex;gap:0.5rem;align-items:center;}
+  .theme-btn{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:none;transition:transform 0.2s,border-color 0.2s;}
+  .theme-btn:hover,.theme-btn.active{transform:scale(1.3);border-color:var(--text);}
+  .tb-gold{background:#c9a84c;}
+  .tb-violet{background:#9b59b6;}
+  .tb-cyan{background:#00d4ff;}
+  .tb-crimson{background:#e74c3c;}
+  .tb-emerald{background:#2ecc71;}
+
+  /* SECTIONS */
+  section{position:relative;z-index:10;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+
+  /* HERO */
+  #hero{flex-direction:column;text-align:center;padding:2rem;}
+  .hero-eyebrow{font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.4em;color:var(--theme-primary);text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp 1s 0.5s forwards;}
+  .hero-name{font-family:'Cinzel Decorative',cursive;font-size:clamp(3.5rem,10vw,8rem);font-weight:900;line-height:1;background:linear-gradient(135deg,var(--theme-primary),var(--gold-light),var(--theme-secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:none;opacity:0;animation:fadeUp 1s 0.8s forwards;filter:drop-shadow(0 0 30px var(--theme-glow));}
+  .hero-title{font-size:1.3rem;font-style:italic;color:rgba(232,220,200,0.7);margin-top:1rem;opacity:0;animation:fadeUp 1s 1.1s forwards;letter-spacing:0.1em;}
+  .hero-age{font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.3em;color:var(--theme-primary);margin-top:0.5rem;opacity:0;animation:fadeUp 1s 1.3s forwards;}
+  .hero-cta{margin-top:3rem;opacity:0;animation:fadeUp 1s 1.5s forwards;}
+  .btn-primary{display:inline-block;padding:1rem 3rem;border:1px solid var(--theme-primary);color:var(--theme-primary);font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;position:relative;overflow:hidden;transition:color 0.3s;cursor:none;}
+  .btn-primary::before{content:'';position:absolute;inset:0;background:var(--theme-primary);transform:translateX(-101%);transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);}
+  .btn-primary:hover::before{transform:translateX(0);}
+  .btn-primary:hover{color:#05050a;}
+  .btn-primary span{position:relative;z-index:1;}
+  .scroll-hint{margin-top:4rem;opacity:0;animation:fadeUp 1s 2s forwards;}
+  .scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,var(--theme-primary),transparent);margin:0 auto;animation:scrollPulse 2s infinite;}
+
+  /* PROFILE 3D FRAME */
+  .profile-3d-container{position:relative;width:220px;height:220px;margin:2rem auto 0;opacity:0;animation:fadeUp 1s 1.7s forwards;}
+  .profile-3d-ring{position:absolute;inset:-20px;border:1px solid var(--theme-primary);border-radius:50%;animation:rotateSlow 8s linear infinite;opacity:0.5;}
+  .profile-3d-ring2{position:absolute;inset:-35px;border:1px dashed var(--theme-secondary);border-radius:50%;animation:rotateSlow 12s linear infinite reverse;opacity:0.3;}
+  .profile-img-wrap{width:220px;height:220px;border-radius:50%;overflow:hidden;border:3px solid var(--theme-primary);box-shadow:0 0 40px var(--theme-glow),0 0 80px rgba(201,168,76,0.1);position:relative;transform-style:preserve-3d;transition:transform 0.1s ease;}
+  .profile-img-wrap img{width:100%;height:100%;object-fit:cover;}
+  .profile-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.15),transparent 60%);pointer-events:none;}
+  .profile-placeholder{width:100%;height:100%;background:linear-gradient(135deg,var(--surface),#1a1a2e);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cinzel Decorative',cursive;color:var(--theme-primary);font-size:3rem;text-shadow:0 0 30px var(--theme-glow);}
+  .profile-placeholder small{font-family:'Space Mono',monospace;font-size:0.5rem;letter-spacing:0.2em;color:rgba(201,168,76,0.5);margin-top:0.5rem;}
+
+  /* ABOUT */
+  #about{padding:4rem;}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;max-width:1100px;margin:0 auto;align-items:center;}
+  .section-label{font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.4em;color:var(--theme-primary);text-transform:uppercase;margin-bottom:1rem;display:block;}
+  .section-title{font-family:'Cinzel Decorative',cursive;font-size:clamp(2rem,4vw,3.5rem);line-height:1.1;color:var(--text);margin-bottom:1.5rem;}
+  .section-title span{color:var(--theme-primary);}
+  .about-text{font-size:1.1rem;line-height:1.9;color:rgba(232,220,200,0.75);font-style:italic;}
+  .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3rem;}
+  .stat-card{border:1px solid rgba(201,168,76,0.2);padding:1.5rem;position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--theme-primary);}
+  .stat-number{font-family:'Cinzel Decorative',cursive;font-size:2.5rem;color:var(--theme-primary);display:block;}
+  .stat-label{font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;color:rgba(232,220,200,0.5);text-transform:uppercase;margin-top:0.3rem;}
+
+  /* SKILLS */
+  #skills{padding:4rem;background:linear-gradient(to bottom,transparent,rgba(13,13,26,0.8),transparent);}
+  .skills-inner{max-width:1100px;margin:0 auto;text-align:center;}
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin-top:4rem;}
+  .skill-card{border:1px solid rgba(201,168,76,0.15);padding:2.5rem 1.5rem;position:relative;overflow:hidden;transition:transform 0.4s,border-color 0.4s;cursor:none;background:rgba(13,13,26,0.5);}
+  .skill-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--theme-glow),transparent);opacity:0;transition:opacity 0.4s;}
+  .skill-card:hover{transform:translateY(-8px);border-color:var(--theme-primary);}
+  .skill-card:hover::before{opacity:1;}
+  .skill-icon{font-size:2.5rem;margin-bottom:1rem;filter:drop-shadow(0 0 10px var(--theme-glow));}
+  .skill-name{font-family:'Cinzel Decorative',cursive;font-size:1rem;color:var(--theme-primary);margin-bottom:0.5rem;}
+  .skill-desc{font-size:0.85rem;color:rgba(232,220,200,0.55);font-style:italic;line-height:1.6;}
+  .skill-bar-wrap{margin-top:1rem;height:2px;background:rgba(201,168,76,0.15);position:relative;}
+  .skill-bar{height:100%;background:linear-gradient(to right,var(--theme-primary),var(--theme-secondary));position:relative;transition:width 1.5s cubic-bezier(0.25,0.46,0.45,0.94);}
+  .skill-bar::after{content:'';position:absolute;right:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--theme-primary);box-shadow:0 0 10px var(--theme-glow);}
+
+  /* HISTORY */
+  #history{padding:4rem;}
+  .history-inner{max-width:900px;margin:0 auto;text-align:center;}
+  .timeline{margin-top:4rem;position:relative;padding:0 2rem;}
+  .timeline::before{content:'';position:absolute;left:50%;top:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,var(--theme-primary),transparent);transform:translateX(-50%);}
+  .timeline-item{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-bottom:4rem;align-items:center;}
+  .timeline-item:nth-child(even) .timeline-content{order:-1;text-align:right;}
+  .timeline-dot{position:absolute;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--theme-primary);box-shadow:0 0 20px var(--theme-glow);margin-top:0.5rem;}
+  .timeline-content{text-align:left;}
+  .timeline-year{font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.3em;color:var(--theme-primary);margin-bottom:0.5rem;}
+  .timeline-title{font-family:'Cinzel Decorative',cursive;font-size:1.2rem;color:var(--text);margin-bottom:0.5rem;}
+  .timeline-text{font-size:0.95rem;color:rgba(232,220,200,0.6);font-style:italic;line-height:1.7;}
+
+  /* CONTACT */
+  #contact{padding:4rem;text-align:center;}
+  .contact-inner{max-width:700px;margin:0 auto;}
+  .contact-info{display:flex;justify-content:center;gap:3rem;margin-top:3rem;flex-wrap:wrap;}
+  .contact-item{display:flex;flex-direction:column;align-items:center;gap:0.5rem;}
+  .contact-icon{font-size:1.5rem;filter:drop-shadow(0 0 10px var(--theme-glow));}
+  .contact-label{font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;color:var(--theme-primary);text-transform:uppercase;}
+  .contact-value{font-size:1rem;color:var(--text);}
+  .contact-form{margin-top:4rem;display:grid;gap:1.5rem;}
+  .form-group{position:relative;}
+  .form-group input,.form-group textarea{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(201,168,76,0.3);padding:1rem 0.5rem;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:1rem;outline:none;transition:border-color 0.3s;}
+  .form-group input:focus,.form-group textarea:focus{border-color:var(--theme-primary);}
+  .form-group textarea{height:120px;resize:none;}
+  .form-group label{position:absolute;left:0.5rem;top:1rem;font-size:0.85rem;color:rgba(232,220,200,0.4);font-style:italic;transition:all 0.3s;pointer-events:none;}
+  .form-group input:focus~label,.form-group input:not(:placeholder-shown)~label,.form-group textarea:focus~label,.form-group textarea:not(:placeholder-shown)~label{top:-0.5rem;font-size:0.7rem;color:var(--theme-primary);letter-spacing:0.1em;}
+
+  /* MUSIC PLAYER */
+  #music-player{position:fixed;bottom:2rem;right:2rem;z-index:200;display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;}
+  .music-toggle{width:50px;height:50px;border-radius:50%;border:1px solid var(--theme-primary);background:rgba(5,5,10,0.9);cursor:none;display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all 0.3s;box-shadow:0 0 20px var(--theme-glow);}
+  .music-toggle:hover{background:var(--theme-primary);color:#05050a;}
+  .music-label{font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;color:var(--theme-primary);text-transform:uppercase;background:rgba(5,5,10,0.9);padding:0.3rem 0.7rem;border:1px solid rgba(201,168,76,0.2);}
+  .music-bars{display:flex;gap:3px;align-items:flex-end;height:20px;}
+  .music-bar{width:3px;background:var(--theme-primary);border-radius:2px;animation:musicPulse 0.8s ease-in-out infinite;}
+  .music-bar:nth-child(1){height:8px;animation-delay:0s;}
+  .music-bar:nth-child(2){height:16px;animation-delay:0.15s;}
+  .music-bar:nth-child(3){height:12px;animation-delay:0.3s;}
+  .music-bar:nth-child(4){height:20px;animation-delay:0.45s;}
+  .music-bar:nth-child(5){height:10px;animation-delay:0.6s;}
+  .music-bars.paused .music-bar{animation-play-state:paused;}
+
+  /* FOOTER */
+  footer{position:relative;z-index:10;text-align:center;padding:3rem;border-top:1px solid rgba(201,168,76,0.1);}
+  .footer-name{font-family:'Cinzel Decorative',cursive;font-size:2rem;color:var(--theme-primary);margin-bottom:0.5rem;}
+  .footer-tagline{font-size:0.85rem;color:rgba(232,220,200,0.4);font-style:italic;}
+  .footer-copy{font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;color:rgba(232,220,200,0.2);margin-top:2rem;}
+
+  /* DECORATIVE LINES */
+  .deco-line{width:60px;height:1px;background:var(--theme-primary);display:inline-block;margin:0 1rem;vertical-align:middle;}
+  .ornament{color:var(--theme-primary);font-size:1.2rem;margin:0 0.5rem;}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes rotateSlow{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  @keyframes scrollPulse{0%,100%{opacity:1;height:60px;}50%{opacity:0.3;height:30px;}}
+  @keyframes musicPulse{0%,100%{transform:scaleY(0.5);}50%{transform:scaleY(1);}}
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 20px var(--theme-glow);}50%{box-shadow:0 0 50px var(--theme-glow),0 0 100px var(--theme-glow);}}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s ease,transform 0.8s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+
+  @media(max-width:768px){
+    nav{padding:1rem 1.5rem;}
+    .nav-links{gap:1.2rem;}
+    .about-grid{grid-template-columns:1fr;gap:3rem;}
+    .timeline{padding:0;}
+    .timeline::before{display:none;}
+    .timeline-item{grid-template-columns:1fr;}
+    .contact-info{gap:1.5rem;}
+  }
+</style>
+</head>
+<body class="theme-gold">
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div id="cursor-trail"></div>
+
+<!-- THREE.JS CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+</audio>
+
+<!-- MUSIC PLAYER UI -->
+<div id="music-player">
+  <div class="music-label">AMBIENT</div>
+  <div class="music-bars paused" id="musicBars">
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+    <div class="music-bar"></div>
+  </div>
+  <button class="music-toggle" id="musicToggle" title="Toggle Music">🎵</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">FHARUKH</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#history">History</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="theme-switcher">
+    <button class="theme-btn tb-gold active" data-theme="theme-gold" title="Gold"></button>
+    <button class="theme-btn tb-violet" data-theme="theme-violet" title="Violet"></button>
+    <button class="theme-btn tb-cyan" data-theme="theme-cyan" title="Cyan"></button>
+    <button class="theme-btn tb-crimson" data-theme="theme-crimson" title="Crimson"></button>
+    <button class="theme-btn tb-emerald" data-theme="theme-emerald" title="Emerald"></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div>
+    <p class="hero-eyebrow">✦ Digital Creator & Developer ✦</p>
+    <h1 class="hero-name">FHARUKH</h1>
+    <p class="hero-title">Programmer · YouTuber · Biblical Scholar · Editor</p>
+    <p class="hero-age">— Age 16 — The World's Youngest Digital Visionary —</p>
+
+    <div class="profile-3d-container" id="profile3d">
+      <div class="profile-3d-ring"></div>
+      <div class="profile-3d-ring2"></div>
+      <div class="profile-img-wrap" id="profileImg">
+        <div class="profile-placeholder">
+         <img src="fharukh.PNG" alt="fharukh.PNG" style=">
+        </div>
+        <div class="profile-glow"></div>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="#skills" class="btn-primary"><span>Explore My Universe</span></a>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <span class="section-label">✦ Who I Am</span>
+      <h2 class="section-title">A Young <span>Visionary</span><br>Shaping the Future</h2>
+      <p class="about-text">
+        At only 16 years old, Fharukh stands at the intersection of technology, creativity, and ancient wisdom. A self-taught programmer, digital storyteller, and biblical scholar who believes that the future belongs to those who dare to create it — not wait for it.
+      </p>
+      <p class="about-text" style="margin-top:1rem;">
+        From crafting AI automation systems to editing cinematic videos, from managing social media empires to diving deep into biblical history — Fharukh is proof that age is merely a number when passion meets purpose.
+      </p>
+    </div>
+    <div class="reveal" style="transition-delay:0.2s">
+      <div class="about-stats">
+        <div class="stat-card">
+          <span class="stat-number">16</span>
+          <span class="stat-label">Years of Age</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">5+</span>
+          <span class="stat-label">Core Skills</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">∞</span>
+          <span class="stat-label">Ambition Level</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">1</span>
+          <span class="stat-label">Unique Vision</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-inner">
+    <span class="section-label">✦ Expertise</span>
+    <h2 class="section-title">My <span>Mastered</span> Crafts</h2>
+    <p style="color:rgba(232,220,200,0.5);font-style:italic;max-width:500px;margin:1rem auto 0;">Each skill forged through dedication, countless hours, and an unquenchable thirst to create.</p>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-icon">🎬</div>
+        <div class="skill-name">Video Editing</div>
+        <div class="skill-desc">Cinematic storytelling through cuts, color grading & visual effects that captivate audiences</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="90%" style="width:0"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.1s">
+        <div class="skill-icon">📱</div>
+        <div class="skill-name">Social Media Manager</div>
+        <div class="skill-desc">Growing brands with strategic content, engagement tactics & viral-worthy campaigns</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="85%" style="width:0"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.2s">
+        <div class="skill-icon">🎥</div>
+        <div class="skill-name">YouTuber</div>
+        <div class="skill-desc">Creating compelling video content that educates, entertains & builds loyal communities</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="88%" style="width:0"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.3s">
+        <div class="skill-icon">💻</div>
+        <div class="skill-name">Software Developer</div>
+        <div class="skill-desc">Building elegant, efficient code that solves real-world problems with precision</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="80%" style="width:0"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:0.4s">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">AI Automation</div>
+        <div class="skill-desc">Harnessing artificial intelligence to automate workflows and create intelligent systems</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="82%" style="width:0"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history">
+  <div class="history-inner">
+    <span class="section-label">✦ My Journey</span>
+    <h2 class="section-title">Biblical Scholar<br>& <span>Digital Pioneer</span></h2>
+    <p style="color:rgba(232,220,200,0.5);font-style:italic;margin-top:1rem;">A soul rooted in ancient wisdom, building the future with modern tools.</p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-content">
+          <div class="timeline-year">ANCIENT ROOTS</div>
+          <div class="timeline-title">Biblical Solar Studies</div>
+          <div class="timeline-text">Deep study of biblical chronology and solar cycle patterns in ancient scripture — connecting cosmic time with historical narrative.</div>
+        </div>
+        <div style="position:relative;"><div class="timeline-dot"></div></div>
+      </div>
+      <div class="timeline-item reveal" style="transition-delay:0.2s">
+        <div style="position:relative;"><div class="timeline-dot"></div></div>
+        <div class="timeline-content" style="text-align:right">
+          <div class="timeline-year">EARLY YEARS</div>
+          <div class="timeline-title">The Editor's Birth</div>
+          <div class="timeline-text">Discovered the art of video editing at a young age, transforming raw footage into stories that move the human heart.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal" style="transition-delay:0.4s">
+        <div class="timeline-content">
+          <div class="timeline-year">GROWTH PHASE</div>
+          <div class="timeline-title">Digital Creator</div>
+          <div class="timeline-text">Launched YouTube channel and social media presence, mastering the language of the digital generation.</div>
+        </div>
+        <div style="position:relative;"><div class="timeline-dot"></div></div>
+      </div>
+      <div class="timeline-item reveal" style="transition-delay:0.6s">
+        <div style="position:relative;"><div class="timeline-dot"></div></div>
+        <div class="timeline-content" style="text-align:right">
+          <div class="timeline-year">PRESENT</div>
+          <div class="timeline-title">Software & AI Pioneer</div>
+          <div class="timeline-text">Now building software and AI automation tools — merging ancient wisdom with cutting-edge technology to create something timeless.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <span class="section-label">✦ Connect</span>
+    <h2 class="section-title reveal">Let's Create<br><span>Something Legendary</span></h2>
+    <p class="reveal" style="color:rgba(232,220,200,0.5);font-style:italic;margin-top:1rem;transition-delay:0.1s">Every great collaboration begins with a single message. Reach out.</p>
+
+    <div class="contact-info reveal" style="transition-delay:0.2s">
+      <div class="contact-item">
+        <div class="contact-icon">👤</div>
+        <div class="contact-label">Name</div>
+        <div class="contact-value">Fharukh</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📅</div>
+        <div class="contact-label">Age</div>
+        <div class="contact-value">16 Years</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🌍</div>
+        <div class="contact-label">Role</div>
+        <div class="contact-value">Programmer & Creator</div>
+      </div>
+    </div>
+
+    
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">FHARUKH</div>
+  <div class="footer-tagline">
+    <span class="deco-line"></span>
+    Programmer · Scholar · Creator · Visionary
+    <span class="deco-line"></span>
+  </div>
+  <div class="footer-copy">© 2024 Fharukh. Crafted with passion, code & ancient wisdom.</div>
+</footer>
+
+<script>
+// ============================================
+// THREE.JS BACKGROUND - Particle Universe
+// ============================================
+const canvas = document.getElementById('bg-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 30;
+
+// Particle system
+const particleCount = 2000;
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+const sizes = new Float32Array(particleCount);
+for (let i = 0; i < particleCount; i++) {
+  positions[i*3] = (Math.random()-0.5)*200;
+  positions[i*3+1] = (Math.random()-0.5)*200;
+  positions[i*3+2] = (Math.random()-0.5)*100;
+  const g = 0.5 + Math.random()*0.5;
+  colors[i*3] = g*0.8; colors[i*3+1] = g*0.65; colors[i*3+2] = g*0.2;
+  sizes[i] = Math.random()*2 + 0.5;
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(colors,3));
+pGeo.setAttribute('size', new THREE.BufferAttribute(sizes,1));
+const pMat = new THREE.PointsMaterial({ size:0.3, vertexColors:true, transparent:true, opacity:0.8, sizeAttenuation:true });
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+// Golden rings
+function makeRing(r, color, y=0) {
+  const g = new THREE.TorusGeometry(r, 0.05, 16, 100);
+  const m = new THREE.MeshBasicMaterial({ color, transparent:true, opacity:0.3 });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.position.y = y;
+  return mesh;
+}
+const ring1 = makeRing(15, 0xc9a84c, 0);
+const ring2 = makeRing(22, 0x8a2be2, 5);
+const ring3 = makeRing(10, 0xc9a84c, -8);
+scene.add(ring1, ring2, ring3);
+
+// Floating icosahedron
+const icoGeo = new THREE.IcosahedronGeometry(3, 1);
+const icoMat = new THREE.MeshBasicMaterial({ color:0xc9a84c, wireframe:true, transparent:true, opacity:0.15 });
+const ico = new THREE.Mesh(icoGeo, icoMat);
+ico.position.set(-20, 8, -20);
+scene.add(ico);
+
+const icoGeo2 = new THREE.OctahedronGeometry(2, 0);
+const icoMat2 = new THREE.MeshBasicMaterial({ color:0x8a2be2, wireframe:true, transparent:true, opacity:0.12 });
+const ico2 = new THREE.Mesh(icoGeo2, icoMat2);
+ico2.position.set(18, -5, -15);
+scene.add(ico2);
+
+// Mouse interaction
+let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+
+window.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// Animate
+let time = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  time += 0.005;
+
+  targetX += (mouseX - targetX) * 0.05;
+  targetY += (mouseY - targetY) * 0.05;
+
+  particles.rotation.y = time * 0.05 + targetX * 0.3;
+  particles.rotation.x = targetY * 0.2;
+
+  ring1.rotation.x = time * 0.3 + targetY * 0.5;
+  ring1.rotation.z = time * 0.1;
+  ring2.rotation.y = time * 0.2 + targetX * 0.3;
+  ring2.rotation.x = Math.PI / 4 + targetY * 0.2;
+  ring3.rotation.z = time * 0.4;
+  ring3.rotation.x = targetY * 0.4;
+
+  ico.rotation.x = time * 0.4;
+  ico.rotation.y = time * 0.3;
+  ico2.rotation.x = -time * 0.3;
+  ico2.rotation.z = time * 0.5;
+
+  // Camera drift with mouse
+  camera.position.x += (targetX * 3 - camera.position.x) * 0.05;
+  camera.position.y += (-targetY * 2 - camera.position.y) * 0.05;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+// ============================================
+// CUSTOM CURSOR
+// ============================================
+const cur = document.getElementById('cursor');
+const dot = document.getElementById('cursor-dot');
+const trail = document.getElementById('cursor-trail');
+let cx=0,cy=0,tx=0,ty=0;
+
+document.addEventListener('mousemove', e => {
+  tx = e.clientX; ty = e.clientY;
+  dot.style.left = tx+'px'; dot.style.top = ty+'px';
+});
+
+function updateCursor() {
+  cx += (tx-cx)*0.15; cy += (ty-cy)*0.15;
+  cur.style.left = (cx - 10)+'px'; cur.style.top = (cy - 10)+'px';
+  trail.style.left = (cx-25)+'px'; trail.style.top = (cy-25)+'px';
+  requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+document.querySelectorAll('a,button,.theme-btn,.music-toggle,.skill-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.transform='scale(2)'; cur.style.borderColor='var(--theme-primary)'; });
+  el.addEventListener('mouseleave', () => { cur.style.transform='scale(1)'; });
+});
+
+// ============================================
+// 3D PROFILE IMAGE TILT
+// ============================================
+const profileImg = document.getElementById('fharukh.PNG');
+document.addEventListener('mousemove', e => {
+  const rect = profileImg.getBoundingClientRect(
+
+  );
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const dx = (e.clientX-cx)/window.innerWidth;
+  const dy = (e.clientY-cy)/window.innerHeight;
+  profileImg.style.transform = `perspective(600px) rotateY(${dx*20}deg) rotateX(${-dy*20}deg) scale(1.02)`;
+});
+
+// ============================================
+// MUSIC PLAYER
+// ============================================
+const musicToggle = document.getElementById('musicToggle');
+const musicBars = document.getElementById('musicBars');
+let playing = false;
+
+// Generate ambient sound via Web Audio API (no external audio file needed)
+let audioCtx, gainNode, oscillators = [];
+
+function createAmbientMusic() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  gainNode.gain.setValueAtTime(0.03, audioCtx.currentTime);
+  gainNode.connect(audioCtx.destination);
+
+  const notes = [130.81, 164.81, 196.00, 246.94, 261.63];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    oscGain.gain.setValueAtTime(0.02 + i*0.005, audioCtx.currentTime);
+    osc.connect(oscGain);
+    oscGain.connect(gainNode);
+    osc.start();
+    oscillators.push(osc);
+  });
+}
+
+musicToggle.addEventListener('click', () => {
+  if (!audioCtx) createAmbientMusic();
+  playing = !playing;
+  if (playing) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    gainNode.gain.setTargetAtTime(0.04, audioCtx.currentTime, 0.5);
+    musicToggle.textContent = '🔊';
+    musicBars.classList.remove('paused');
+  } else {
+    gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.5);
+    musicToggle.textContent = '🎵';
+    musicBars.classList.add('paused');
+  }
+});
+
+// ============================================
+// THEME SWITCHER
+// ============================================
+document.querySelectorAll('.theme-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.body.className = btn.dataset.theme;
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // Update THREE.js colors based on theme
+    const colors = {
+      'theme-gold': 0xc9a84c,
+      'theme-violet': 0x9b59b6,
+      'theme-cyan': 0x00d4ff,
+      'theme-crimson': 0xe74c3c,
+      'theme-emerald': 0x2ecc71
+    };
+    const c = colors[btn.dataset.theme] || 0xc9a84c;
+    ring1.material.color.setHex(c);
+    ring3.material.color.setHex(c);
+    icoMat.color.setHex(c);
+  });
+});
+
+// ============================================
+// SCROLL REVEAL
+// ============================================
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Animate skill bars
+      entry.target.querySelectorAll('.skill-bar').forEach(bar => {
+        bar.style.width = bar.dataset.width;
+      });
+    }
+  });
+}, { threshold: 0.15 });
+reveals.forEach(el => observer.observe(el));
+
+// Also trigger skill bars on page load if visible
+window.addEventListener('load', () => {
+  document.querySelectorAll('.skill-bar').forEach(bar => {
+    const card = bar.closest('.skill-card');
+    const rect = card.getBoundingClientRect();
+    if(rect.top < window.innerHeight) bar.style.width = bar.dataset.width;
+  });
+});
+
+// ============================================
+// SMOOTH SCROLL
+// ============================================
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior:'smooth' });
+  });
+});
+
+// ============================================
+// GLITCH EFFECT on name hover
+// ============================================
+const heroName = document.querySelector('.hero-name');
+if(heroName) {
+  heroName.addEventListener('mouseenter', () => {
+    heroName.style.animation = 'glitch 0.3s steps(2,end) 3';
+  });
+  heroName.addEventListener('animationend', () => {
+    heroName.style.animation = '';
+  });
+}
+
+// Floating particles on click
+document.addEventListener('click', e => {
+  for(let i=0;i<8;i++){
+    const p = document.createElement('div');
+    p.style.cssText = `
+      position:fixed;left:${e.clientX}px;top:${e.clientY}px;
+      width:6px;height:6px;border-radius:50%;
+      background:var(--theme-primary);pointer-events:none;z-index:9999;
+      animation:particleBurst 0.8s ease-out forwards;
+      --dx:${(Math.random()-0.5)*100}px;--dy:${(Math.random()-0.5)*100}px;
+    `;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),800);
+  }
+});
+
+// Add keyframe for particle burst
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes particleBurst {
+    0%{opacity:1;transform:translate(0,0) scale(1);}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0);}
+  }
+  @keyframes glitch {
+    0%{text-shadow:-2px 0 #ff0000,2px 0 #0000ff;}
+    50%{text-shadow:2px 0 #ff0000,-2px 0 #0000ff;}
+    100%{text-shadow:none;}
+  }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
